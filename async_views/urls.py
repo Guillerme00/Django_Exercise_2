@@ -20,5 +20,9 @@ from . import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/', views.data)
+    path('ex1/', views.ex01),
+    path('ex2a/', views.ex02_async),
+    path('ex2b/', views.ex02_sync),
+    path('ex3/', views.ex03),
+    path('ex4/', views.ex04),
 ]
