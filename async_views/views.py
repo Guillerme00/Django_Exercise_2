@@ -1,28 +1,53 @@
 import asyncio
 import httpx
-from time import sleep
 from django.http import HttpResponse
+from time import sleep
 
-async def http_call_async():
-    for num in range(1, 6):
-        await asyncio.sleep(1)
-        print(num)
+#Exercise 1
+async def ex01(request):
+    await asyncio.sleep(2)
+    return HttpResponse("delayed response")
+#Exercise 1 - end
+
+#Exercise 2
+def ex02_sync(request):
+    sleep(5)
+    return HttpResponse("Delayed Sync")
+
+async def ex02_async(request):
+    await asyncio.sleep(5)
+    return HttpResponse("Delayed Async")
+#Exercise 2 - end
+
+#Exercise 3
+async def ex3_a():
+    await asyncio.sleep(5)
+    return 6
+async def ex3_b():
+    await asyncio.sleep(2)
+    return 2
+async def ex3_c():
+    await asyncio.sleep(4)
+    return 4
+
+async def ex03(request):
+    res = await asyncio.gather(ex3_a(), ex3_b(), ex3_c())
+    big = 0
+    for i in res:
+        if big < i:
+            big = i
+    res = big
+    print(res)
+    return HttpResponse(f"Finish, final response time is {res}")
+#Exercise 3 - end
+
+#Exercise 4
+async def ex04(request):
     async with httpx.AsyncClient() as client:
-        r = await client.get("https://httpbin.org/")
-        print(r)
-
-def http_call_sync():
-    for num in range(1, 6):
-        sleep(1)
-        print(num)
-    r = httpx.get("https://httpbin.org/")
-    print(r)
-
-async def async_view(request):
-    loop = asyncio.get_event_loop()
-    loop.create_task(http_call_async())
-    return HttpResponse("Non-blocking HTTP request")
-
-def sync_view(request):
-    http_call_sync()
-    return HttpResponse("Blocking HTTP request")
+        api_get = await client.get("https://httpbin.org/delay/3")
+    
+    if api_get.status_code == 200:
+        return HttpResponse("Ok")
+    else:
+        return HttpResponse(f"Erro: {api_get.status_code}")
+#Exercise 4 - End
